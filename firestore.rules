@@ -1,0 +1,99 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Helper function para verificar si el usuario está autenticado
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    // Helper function para verificar si el usuario es el dueño del documento
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+    
+    // Helper function para obtener el rol del usuario
+    function getUserRole() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role;
+    }
+    
+    // Helper function para verificar si es dueño
+    function isUserOwner() {
+      return isAuthenticated() && getUserRole() == 'dueño';
+    }
+    
+    // Colección de usuarios
+    match /users/{userId} {
+      // Permitir lectura si el usuario está autenticado
+      allow read: if isAuthenticated();
+      
+      // Permitir escritura solo al propio usuario o a dueños
+      allow create: if isAuthenticated() && request.auth.uid == userId;
+      allow update: if isOwner(userId) || isUserOwner();
+      allow delete: if isUserOwner();
+    }
+    
+    // Colección de productos (inventario)
+    match /products/{productId} {
+      // Todos los usuarios autenticados pueden leer
+      allow read: if isAuthenticated();
+      
+      // Todos pueden crear/editar, solo dueños pueden eliminar
+      allow create, update: if isAuthenticated();
+      allow delete: if isUserOwner();
+    }
+    
+    // Colección de stock
+    match /stock/{stockId} {
+      // Todos los usuarios autenticados pueden leer y modificar
+      allow read, write: if isAuthenticated();
+    }
+    
+    // Colección de catálogos
+    match /catalogs/{catalogId} {
+      // Todos los usuarios autenticados pueden leer
+      allow read: if isAuthenticated();
+      
+      // Todos pueden crear/editar, solo dueños pueden eliminar
+      allow create, update: if isAuthenticated();
+      allow delete: if isUserOwner();
+    }
+    
+    // Colección de clientes
+    match /clients/{clientId} {
+      // Todos los usuarios autenticados pueden leer
+      allow read: if isAuthenticated();
+      
+      // Todos pueden crear, solo dueños pueden editar/eliminar
+      allow create: if isAuthenticated();
+      allow update, delete: if isUserOwner();
+    }
+    
+    // Colección de costos
+    match /costs/{costId} {
+      // Costos internos: solo dueños pueden leer/escribir
+      allow read: if isAuthenticated() && (
+        resource.data.type == 'external' || 
+        isUserOwner()
+      );
+      
+      allow create, update: if isAuthenticated() && (
+        request.resource.data.type == 'external' || 
+        isUserOwner()
+      );
+      
+      allow delete: if isUserOwner();
+    }
+    
+    // Colección de compras
+    match /purchases/{purchaseId} {
+      // Todos los usuarios autenticados pueden leer
+      allow read: if isAuthenticated();
+      
+      // Todos pueden crear, solo dueños pueden editar/eliminar
+      allow create: if isAuthenticated();
+      allow update, delete: if isUserOwner();
+    }
+  }
+}
+

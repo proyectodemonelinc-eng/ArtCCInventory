@@ -1,0 +1,53 @@
+name: artcc_inventory
+description: Aplicación de gestión de inventario para ArtCC/FrActar
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  
+  # Firebase
+  firebase_core: ^2.26.0
+  firebase_auth: ^4.17.7
+  cloud_firestore: ^4.13.6
+  firebase_storage: ^11.5.6
+  
+  # UI y utilidades
+  cupertino_icons: ^1.0.6
+  provider: ^6.1.1
+  
+  # Navegación
+  go_router: ^13.0.0
+  
+  # Validación de formularios
+  email_validator: ^2.1.17
+  
+  # Manejo de imágenes
+  image_picker: ^1.0.7
+  
+  # Utilidades
+  intl: ^0.19.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^3.0.0
+  flutter_launcher_icons: ^0.14.4
+
+flutter_launcher_icons:
+  android: true
+  image_path: "assets/icon/icon.png"
+  adaptive_icon_background: "#1E3A5F"
+  adaptive_icon_foreground: "assets/icon/icon.png"
+
+flutter:
+  uses-material-design: true
+  
+  assets:
+    - assets/images/
+    - assets/icons/
+
